@@ -1,0 +1,93 @@
+id = "iperson1337.file-viewer"
+name = "File Viewer"
+version = "0.1.0"
+description = "Offline viewer for spreadsheets, Word documents, SQLite, archives, fonts, media, 3D models, PSD/HDR/EXR/TGA and raw bytes. No plugin code, no permissions, no network."
+authors = ["iperson1337"]
+homepage = "https://github.com/iperson1337/openidea-file-viewer"
+license = "MIT"
+change-notes = "0.1.0 — first version."
+categories = ["tools"]
+icon = "icons/viewer.svg"
+engines.openidea = "^1.16"
+
+[[contributes.customEditors]]
+id = "sheet"
+title = "Таблица"
+patterns = ["*.xlsx", "*.xlsm", "*.xlsb", "*.xls", "*.ods"]
+priority = "default"
+layout = "tab"
+binary = true
+web = "web/index.html"
+
+[[contributes.customEditors]]
+id = "docx"
+title = "Документ Word"
+patterns = ["*.docx"]
+priority = "default"
+layout = "tab"
+binary = true
+web = "web/index.html"
+
+[[contributes.customEditors]]
+id = "sqlite"
+title = "База SQLite"
+patterns = ["*.sqlite", "*.sqlite3", "*.db", "*.db3", "*.s3db"]
+priority = "default"
+layout = "tab"
+binary = true
+web = "web/index.html"
+
+[[contributes.customEditors]]
+id = "archive"
+title = "Архив"
+patterns = ["*.zip", "*.jar", "*.war", "*.ear", "*.aar", "*.apk", "*.whl", "*.nupkg", "*.vsix", "*.oiplugin", "*.tar", "*.tgz", "*.gz"]
+priority = "default"
+layout = "tab"
+binary = true
+web = "web/index.html"
+
+[[contributes.customEditors]]
+id = "font"
+title = "Шрифт"
+patterns = ["*.ttf", "*.otf", "*.woff", "*.woff2"]
+priority = "default"
+layout = "tab"
+binary = true
+web = "web/index.html"
+
+[[contributes.customEditors]]
+id = "media"
+title = "Аудио и видео"
+patterns = ["*.mp3", "*.wav", "*.flac", "*.m4a", "*.aac", "*.ogg", "*.oga", "*.opus", "*.mp4", "*.m4v", "*.mov", "*.webm", "*.ogv", "*.mkv"]
+priority = "default"
+layout = "tab"
+binary = true
+web = "web/index.html"
+
+[[contributes.customEditors]]
+id = "model"
+title = "3D-модель"
+patterns = ["*.glb", "*.gltf", "*.obj", "*.stl", "*.fbx", "*.ply", "*.dae"]
+priority = "default"
+layout = "tab"
+binary = true
+web = "web/index.html"
+
+[[contributes.customEditors]]
+id = "graphics"
+title = "PSD / HDR / EXR / TGA"
+patterns = ["*.psd", "*.psb", "*.hdr", "*.exr", "*.tga"]
+priority = "default"
+layout = "tab"
+binary = true
+web = "web/index.html"
+
+# Любой файл: правый клик › Open With. Сам по себе ничего не перехватывает.
+[[contributes.customEditors]]
+id = "any"
+title = "File Viewer (hex и др.)"
+patterns = ["*"]
+priority = "option"
+layout = "tab"
+binary = true
+web = "web/index.html"
