@@ -1,11 +1,11 @@
 id = "iperson1337.file-viewer"
 name = "File Viewer"
-version = "0.1.0"
-description = "Offline viewer for spreadsheets, Word documents, SQLite, archives, fonts, media, 3D models, PSD/HDR/EXR/TGA and raw bytes. No plugin code, no permissions, no network."
+version = "0.1.1"
+description = "Offline viewer for spreadsheets, Word documents, SQLite, archives, fonts, media, 3D models, PSD/HDR/EXR/TGA and raw bytes. No plugin code, no permissions, no network. The interface is in Russian."
 authors = ["iperson1337"]
 homepage = "https://github.com/iperson1337/openidea-file-viewer"
 license = "MIT"
-change-notes = "0.1.0 — first version."
+change-notes = "0.1.1 — signed package, English README. The interface is in Russian."
 categories = ["tools"]
 icon = "icons/viewer.svg"
 engines.openidea = "^1.16"

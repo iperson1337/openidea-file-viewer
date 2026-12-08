@@ -1,40 +1,41 @@
-# File Viewer для OpenIDEA
+# File Viewer for OpenIDEA
 
-Просмотр файлов прямо во вкладке IDE, без сети. Кода на wasm и разрешений у плагина нет: только страница
-в песочнице OpenIDEA, которая видит один открытый файл и пишет на диск лишь через диалог «Сохранить».
+[На русском](README.ru.md)
 
-| Что | Форматы | Умеет |
+Opens binary files in an editor tab, offline. The interface is currently in Russian.
+
+**Capabilities: none.** The package has no WebAssembly plugin code. It is a web page in OpenIDEA's sandbox that reads
+the file you opened, has no network access, and writes only through the IDE's Save dialog.
+
+| What | Formats | Features |
 | :-- | :-- | :-- |
-| Таблицы | xlsx xlsm xlsb xls ods | листы, поиск, формулы, штрихкоды целиком, ⌘C, CSV |
-| Word | docx | просмотр, масштаб |
-| SQLite | sqlite sqlite3 db db3 s3db | таблицы, SQL по копии в памяти, CSV |
-| Архивы | zip jar war ear aar apk whl nupkg vsix oiplugin tar tgz gz | фильтр, открыть вложенный файл (и архив в архиве), извлечь |
-| Шрифты | ttf otf woff woff2 | образцы, символы, оси, проверка казахских букв |
-| Медиа | mp3 wav flac m4a aac ogg opus mp4 mov webm mkv… | скорость, волна, шаг по кадрам; кодеки — какие есть в системе |
-| 3D | glb gltf obj stl fbx ply dae | каркас, анимации, габариты |
-| Графика | psd psb hdr exr tga | сведённая картинка, список слоёв, экспозиция, PNG |
-| Любой файл | Open With › File Viewer | hex, поиск, числа под курсором |
+| Spreadsheets | xlsx xlsm xlsb xls ods | sheets, search, formulas, full-length barcodes, CSV export |
+| Word | docx | viewing, zoom |
+| SQLite | sqlite sqlite3 db db3 s3db | tables, SQL on an in-memory copy, CSV export |
+| Archives | zip jar war ear aar apk whl nupkg vsix oiplugin tar tgz gz | filter, open nested files and archives, extract |
+| Fonts | ttf otf woff woff2 | samples, glyphs, variable axes |
+| Media | mp3 wav flac m4a aac ogg opus mp4 mov webm mkv… | speed, waveform, frame step; codecs are the system's |
+| 3D | glb gltf obj stl fbx ply dae | wireframe, animations, dimensions |
+| Graphics | psd psb hdr exr tga | merged image, layer list, exposure, PNG export |
+| Any file | Open With › File Viewer | hex, search, data inspector |
 
-Не умеет: Draco в glb, `.gltf` с соседними `.bin`, отдельные слои PSD, rar/7z, старый `.doc`.
+Not supported: Draco-compressed glb, `.gltf` with external `.bin` files, rendering single PSD layers, rar/7z, old `.doc`.
 
-## Установка
+Once installed, xlsx, xls and docx files open in the IDE instead of the system application. Files are parsed on the
+page's main thread, so the plugin asks before opening large ones. Tested on OpenIDEA 0.1.58, macOS.
 
-Нужна OpenIDEA с Plugin API 1.16 или новее (проверено на 0.1.58, macOS). Скачайте `.oiplugin` из
-[Releases](https://github.com/iperson1337/openidea-file-viewer/releases), затем Settings › Plugins › ⚙ ›
-Install Plugin from Package File…. Пакет не подписан, IDE об этом предупредит.
-
-xlsx, xls и docx после установки открываются в IDE, а не в системном приложении.
-
-## Сборка
+## Build
 
 ```sh
-npm ci              # скрипты пакетов отключены в .npmrc
+npm ci              # package scripts are off in .npmrc
 npm run build       # → web/
-npx playwright install webkit && npm test   # macOS: образцы открываются в WebKit под CSP и мостом OpenIDEA
-npm run pack        # → dist/*.oiplugin
+npx playwright install webkit && npm test   # macOS: opens samples in WebKit under OpenIDEA's CSP and bridge
+openidea-plugin pack .
 ```
 
-## Лицензия
+`web/` in the package is the minified output of `npm run build`.
 
-MIT. Лицензии встроенных библиотек — в `THIRD_PARTY_LICENSES.txt`. `test/frame-bridge.js` — копия моста из
-[OpenIDEA](https://github.com/l0ng-ai/openidea) 0.1.58 (Apache-2.0, `test/frame-bridge.LICENSE`), нужна только тестам.
+## License
+
+MIT. Licenses of the bundled libraries are in `NOTICE`. `test/frame-bridge.js` is a copy of the bridge of
+[OpenIDEA](https://github.com/l0ng-ai/openidea) 0.1.58 (Apache-2.0, `test/frame-bridge.LICENSE`), used by tests only.
