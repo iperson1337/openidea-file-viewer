@@ -1,13 +1,14 @@
+import { tr } from "./i18n";
 import { detect, kindTitle, loadViewer, type Kind } from "./kinds";
 import { openHostFile, readAll, type Source } from "./source";
 import { errorText, formatSize, h } from "./ui";
 
 const app = document.getElementById("app")!;
 const status = h("div", { className: "status" });
-const back = h("button", { textContent: "← Назад", onclick: () => pop() });
+const back = h("button", { textContent: tr("← Назад", "← Back"), onclick: () => pop() });
 const title = h("span", { className: "name grow" });
-const mode = h("select", { title: "Чем показать", onchange: () => void show(mode.value as Kind) });
-const reload = h("button", { textContent: "Обновить", title: "Перечитать файл с диска", onclick: () => void start() });
+const mode = h("select", { title: tr("Чем показать", "View as"), onchange: () => void show(mode.value as Kind) });
+const reload = h("button", { textContent: tr("Обновить", "Reload"), title: tr("Перечитать файл с диска", "Read the file from disk again"), onclick: () => void start() });
 let view = h("div", { className: "view" });
 app.append(h("div", { className: "bar" }, back, title, mode, reload), view, status);
 
@@ -51,7 +52,7 @@ async function show(forced?: Kind) {
   try {
     if (!src.size) {
       mode.hidden = true;
-      root.append(message("Файл пуст."));
+      root.append(message(tr("Файл пуст.", "The file is empty.")));
       return;
     }
     const found = await detect(src);
@@ -80,20 +81,20 @@ async function show(forced?: Kind) {
       },
       async load(soft, hard) {
         if (src.size > hard)
-          throw new Error(`Файл ${formatSize(src.size)}, предел для этого просмотра — ${formatSize(hard)}.`);
+          throw new Error(tr(`Файл ${formatSize(src.size)}, предел для этого просмотра — ${formatSize(hard)}.`, `The file is ${formatSize(src.size)}; the limit for this view is ${formatSize(hard)}.`));
         if (src.size > soft)
           await new Promise<void>((resolve) => {
-            const go = h("button", { textContent: "Открыть", onclick: () => resolve() });
+            const go = h("button", { textContent: tr("Открыть", "Open"), onclick: () => resolve() });
             body.replaceChildren(
-              message(`Файл большой: ${formatSize(src.size)}. Пока он разбирается, IDE может подвисать.`, go),
+              message(tr(`Файл большой: ${formatSize(src.size)}. Пока он разбирается, IDE может подвисать.`, `Large file: ${formatSize(src.size)}. The IDE may freeze while it is parsed.`), go),
             );
           });
-        const bar = message("Чтение…");
+        const bar = message(tr("Чтение…", "Reading…"));
         body.replaceChildren(bar);
         const bytes = await readAll(src, signal, (n) => {
-          bar.textContent = `Чтение… ${Math.floor((n / src.size) * 100)}%`;
+          bar.textContent = tr(`Чтение… ${Math.floor((n / src.size) * 100)}%`, `Reading… ${Math.floor((n / src.size) * 100)}%`);
         });
-        bar.textContent = "Разбор…";
+        bar.textContent = tr("Разбор…", "Parsing…");
         // Дать надписи отрисоваться до долгого синхронного разбора.
         await new Promise((r) => setTimeout(r, 30));
         signal.throwIfAborted();
@@ -108,8 +109,8 @@ async function show(forced?: Kind) {
     controller.abort();
     root.replaceChildren(
       message(
-        `Не удалось показать файл. ${errorText(e)}`,
-        h("button", { textContent: "Открыть в hex", onclick: () => void show("hex") }),
+        tr(`Не удалось показать файл. ${errorText(e)}`, `Cannot show the file. ${errorText(e)}`),
+        h("button", { textContent: tr("Открыть в hex", "Open as hex"), onclick: () => void show("hex") }),
       ),
     );
   }
@@ -124,7 +125,7 @@ addEventListener(
     if (!href) return;
     e.preventDefault();
     if (href.startsWith("#")) document.getElementById(decodeURIComponent(href.slice(1)))?.scrollIntoView();
-    else status.textContent = `Ссылка: ${href}`;
+    else status.textContent = tr(`Ссылка: ${href}`, `Link: ${href}`);
   },
   true,
 );

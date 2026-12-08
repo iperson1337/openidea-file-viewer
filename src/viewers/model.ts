@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
@@ -37,8 +38,8 @@ async function parse(ext: string, bytes: Uint8Array<ArrayBuffer>): Promise<Loade
         .parseAsync(bytes.buffer, "")
         .catch((e: unknown) => {
           const reason = String(e);
-          if (reason.includes("DRACO")) throw new Error("Модель сжата Draco: его декодеру нужны воркеры, а IDE их плагинам не даёт.");
-          if (ext === "gltf") throw new Error("Похоже, .gltf ссылается на соседние файлы (.bin), а плагину доступен только открытый файл. Откройте .glb.");
+          if (reason.includes("DRACO")) throw new Error(tr("Модель сжата Draco: его декодеру нужны воркеры, а IDE их плагинам не даёт.", "The model uses Draco compression; its decoder needs workers, which the IDE does not allow in plugins."));
+          if (ext === "gltf") throw new Error(tr("Похоже, .gltf ссылается на соседние файлы (.bin), а плагину доступен только открытый файл. Откройте .glb.", "This .gltf seems to refer to other files (.bin), but the plugin can read only the open file. Use a .glb."));
           throw e;
         });
       return { object: gltf.scene, clips: gltf.animations };
@@ -49,7 +50,7 @@ async function parse(ext: string, bytes: Uint8Array<ArrayBuffer>): Promise<Loade
     }
     case "dae": {
       const dae = new ColladaLoader().parse(text(), "");
-      if (!dae) throw new Error("Файл повреждён.");
+      if (!dae) throw new Error(tr("Файл повреждён.", "The file is damaged."));
       return { object: dae.scene, clips: dae.scene.animations };
     }
     case "obj":
@@ -66,7 +67,7 @@ const model: Viewer = async (ctx) => {
   const { object, clips } = await parse(extension(src.name), await ctx.load(60 * MB, 400 * MB));
   signal.throwIfAborted();
   const box = new THREE.Box3().setFromObject(object);
-  if (box.isEmpty()) throw new Error("В файле нет геометрии.");
+  if (box.isEmpty()) throw new Error(tr("В файле нет геометрии.", "The file has no geometry."));
   const size = box.getSize(new THREE.Vector3());
   const center = box.getCenter(new THREE.Vector3());
   const radius = size.length() / 2 || 1;
@@ -117,7 +118,7 @@ const model: Viewer = async (ctx) => {
       });
     } else render();
   };
-  const bar = h("div", { className: "bar" }, h("button", { textContent: "Вписать", onclick: fit }));
+  const bar = h("div", { className: "bar" }, h("button", { textContent: tr("Вписать", "Fit"), onclick: fit }));
   const toggle = (text: string, on: boolean, set: (on: boolean) => void) => {
     const b = h("button", {
       textContent: text,
@@ -129,12 +130,12 @@ const model: Viewer = async (ctx) => {
     });
     bar.append(b);
   };
-  toggle("Каркас", false, (on) => materials.forEach((m) => "wireframe" in m && (m.wireframe = on)));
-  toggle("Сетка", true, (on) => (grid.visible = on));
+  toggle(tr("Каркас", "Wireframe"), false, (on) => materials.forEach((m) => "wireframe" in m && (m.wireframe = on)));
+  toggle(tr("Сетка", "Grid"), true, (on) => (grid.visible = on));
   if (clips.length) {
     const select = h("select", { onchange: () => play(clips[Number(select.value)]) });
-    select.append(h("option", { value: "-1", textContent: "Без анимации" }));
-    clips.forEach((c, i) => select.append(h("option", { value: String(i), textContent: c.name || `Анимация ${i + 1}` })));
+    select.append(h("option", { value: "-1", textContent: tr("Без анимации", "No animation") }));
+    clips.forEach((c, i) => select.append(h("option", { value: String(i), textContent: c.name || tr(`Анимация ${i + 1}`, `Animation ${i + 1}`) })));
     bar.append(select);
   }
   const host = h("div", { className: "three" }, renderer.domElement);
@@ -160,6 +161,6 @@ const model: Viewer = async (ctx) => {
   // Текстуры FBX и DAE догружаются после разбора.
   setTimeout(() => !signal.aborted && render(), 500);
   const dims = [size.x, size.y, size.z].map((v) => Number(v.toPrecision(4))).join(" × ");
-  ctx.status(`Треугольников: ${formatInt(Math.round(triangles))} · габариты ${dims} · ${formatSize(src.size)}`);
+  ctx.status(tr(`Треугольников: ${formatInt(Math.round(triangles))} · габариты ${dims} · ${formatSize(src.size)}`, `Triangles: ${formatInt(Math.round(triangles))} · dimensions ${dims} · ${formatSize(src.size)}`));
 };
 export default model;

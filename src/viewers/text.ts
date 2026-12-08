@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import { h, formatSize } from "../ui";
 import { MB, type Viewer } from "../viewer";
 
@@ -15,7 +16,7 @@ const text: Viewer = async ({ src, root, signal, status }) => {
     encoding = "windows-1251";
     content = new TextDecoder(encoding).decode(bytes);
   }
-  if (cut) root.append(h("div", { className: "notice", textContent: `Показаны первые ${formatSize(bytes.length)}.` }));
+  if (cut) root.append(h("div", { className: "notice", textContent: tr(`Показаны первые ${formatSize(bytes.length)}.`, `Showing the first ${formatSize(bytes.length)}.`) }));
   root.append(h("pre", { className: "text", textContent: content, tabIndex: 0 }));
   status(`${formatSize(src.size)} · ${encoding}`);
 };

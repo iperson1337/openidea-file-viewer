@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import initSqlJs from "sql.js";
 import { Grid, type GridCell } from "../grid";
 import { saveFile } from "../source";
@@ -66,7 +67,7 @@ const sqlite: Viewer = async (ctx) => {
 
   const value = h("textarea", { className: "value", readOnly: true, rows: 1 });
   const grid = new Grid(signal, (text) => (value.value = text));
-  let name = "запрос";
+  let name = tr("запрос", "query");
   let exportRows: () => { columns: string[]; rows: Value[][] } = () => ({ columns: [], rows: [] });
 
   const openTable = (table: string) => {
@@ -90,7 +91,7 @@ const sqlite: Viewer = async (ctx) => {
       };
       exportRows = () => select(`SELECT * FROM ${ident(table)}`);
       grid.setData({ rows: count, columns, cell: (r, c) => show(at(r, c)), full: (r, c) => full(at(r, c)) });
-      ctx.status(`${table}: ${formatInt(count)} строк · ${Math.round(performance.now() - started)} мс`);
+      ctx.status(tr(`${table}: ${formatInt(count)} строк · ${Math.round(performance.now() - started)} мс`, `${table}: ${formatInt(count)} rows · ${Math.round(performance.now() - started)} ms`));
     } catch (e) {
       ctx.status(`${table}: ${errorText(e)}`);
     }
@@ -100,7 +101,7 @@ const sqlite: Viewer = async (ctx) => {
     const started = performance.now();
     try {
       const result = select(sql.value, MAX_QUERY_ROWS, MAX_QUERY_MS);
-      name = "запрос";
+      name = tr("запрос", "query");
       exportRows = () => result;
       grid.setData({
         rows: result.rows.length,
@@ -109,10 +110,10 @@ const sqlite: Viewer = async (ctx) => {
         full: (r, c) => full(result.rows[r]![c]),
       });
       ctx.status(
-        `${formatInt(result.rows.length)} строк${result.cut ? " (результат обрезан)" : ""} · ${Math.round(performance.now() - started)} мс`,
+        tr(`${formatInt(result.rows.length)} строк${result.cut ? " (результат обрезан)" : ""} · ${Math.round(performance.now() - started)} мс`, `${formatInt(result.rows.length)} rows${result.cut ? " (truncated)" : ""} · ${Math.round(performance.now() - started)} ms`),
       );
     } catch (e) {
-      ctx.status(`Ошибка SQL: ${errorText(e)}`);
+      ctx.status(tr(`Ошибка SQL: ${errorText(e)}`, `SQL error: ${errorText(e)}`));
     }
   };
   const sql = h("textarea", {
@@ -137,7 +138,7 @@ const sqlite: Viewer = async (ctx) => {
     root.append(
       h("div", {
         className: "notice",
-        textContent: "База в режиме WAL: изменения, которые ещё лежат в файле -wal, здесь не видны.",
+        textContent: tr("База в режиме WAL: изменения, которые ещё лежат в файле -wal, здесь не видны.", "The database is in WAL mode: changes still in the -wal file are not shown."),
       }),
     );
   root.append(
@@ -152,7 +153,7 @@ const sqlite: Viewer = async (ctx) => {
         h(
           "div",
           { className: "bar" },
-          h("button", { textContent: "Выполнить ⌘↵", title: "Запрос идёт по копии в памяти, файл не меняется", onclick: run }),
+          h("button", { textContent: tr("Выполнить ⌘↵", "Run ⌘/Ctrl+↵"), title: tr("Запрос идёт по копии в памяти, файл не меняется", "Runs on an in-memory copy; the file is not changed"), onclick: run }),
           value,
           h("button", {
             textContent: "CSV…",
@@ -167,6 +168,6 @@ const sqlite: Viewer = async (ctx) => {
     ),
   );
   if (objects[0]) openTable(objects[0][0]);
-  else ctx.status("В базе нет таблиц.");
+  else ctx.status(tr("В базе нет таблиц.", "The database has no tables."));
 };
 export default sqlite;

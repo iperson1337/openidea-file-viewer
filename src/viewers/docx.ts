@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import { renderAsync } from "docx-preview";
 import { formatSize, h } from "../ui";
 import { MB, type Viewer } from "../viewer";
@@ -26,9 +27,9 @@ const docx: Viewer = async (ctx) => {
     h(
       "div",
       { className: "bar" },
-      h("button", { textContent: "−", title: "Мельче", onclick: () => set(zoom - 10) }),
+      h("button", { textContent: "−", title: tr("Мельче", "Zoom out"), onclick: () => set(zoom - 10) }),
       label,
-      h("button", { textContent: "+", title: "Крупнее", onclick: () => set(zoom + 10) }),
+      h("button", { textContent: "+", title: tr("Крупнее", "Zoom in"), onclick: () => set(zoom + 10) }),
     ),
   );
   ctx.status(formatSize(ctx.src.size));

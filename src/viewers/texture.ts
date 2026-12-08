@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import { FloatType } from "three";
 import { EXRLoader } from "three/examples/jsm/loaders/EXRLoader.js";
 import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
@@ -24,7 +25,7 @@ const texture: Viewer = async (ctx) => {
         ? new HDRLoader().setDataType(FloatType).parse(buffer)
         : new TGALoader().parse(buffer);
   const { width, height, data } = parsed as unknown as Pixels;
-  if (!data || !width || !height) throw new Error("Файл повреждён или вариант формата не поддерживается.");
+  if (!data || !width || !height) throw new Error(tr("Файл повреждён или вариант формата не поддерживается.", "The file is damaged or this variant of the format is not supported."));
   // EXR из одного канала приходит без цвета.
   const step = Math.round(data.length / (width * height));
   // EXRLoader отдаёт строки снизу вверх, под WebGL.
@@ -47,13 +48,13 @@ const texture: Viewer = async (ctx) => {
     canvas.getContext("2d")!.putImageData(out, 0, 0);
   };
   const exposure = h("input", { type: "range", min: "-8", max: "8", step: "0.25", value: "0", onchange: paint });
-  const stage = h("div", { className: "stage fit checker", title: "Клик — вписать / 100%" }, canvas);
+  const stage = h("div", { className: "stage fit checker", title: tr("Клик — вписать / 100%", "Click: fit / 100%") }, canvas);
   stage.onclick = () => stage.classList.toggle("fit");
   ctx.root.append(
     h(
       "div",
       { className: "bar" },
-      hdr && h("label", {}, "Экспозиция ", exposure),
+      hdr && h("label", {}, tr("Экспозиция ", "Exposure "), exposure),
       h("span", { className: "grow" }),
       h("button", {
         textContent: "PNG…",

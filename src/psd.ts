@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 export interface PsdImage {
   width: number;
   height: number;
@@ -19,11 +20,11 @@ export function parsePsd(b: Uint8Array<ArrayBuffer>): PsdImage {
   const width = d.getUint32(18);
   const depth = d.getUint16(22);
   const known = MODES[d.getUint16(24)];
-  if (!known || (depth !== 8 && depth !== 16)) throw new Error("Этот цветовой режим или глубина цвета не поддерживаются.");
+  if (!known || (depth !== 8 && depth !== 16)) throw new Error(tr("Этот цветовой режим или глубина цвета не поддерживаются.", "This colour mode or bit depth is not supported."));
   const [mode, used] = known;
   const area = width * height;
-  if (area > 100_000_000) throw new Error(`Изображение слишком большое: ${width}×${height}.`);
-  if (channels < used) throw new Error("Файл повреждён.");
+  if (area > 100_000_000) throw new Error(tr(`Изображение слишком большое: ${width}×${height}.`, `The image is too large: ${width}×${height}.`));
+  if (channels < used) throw new Error(tr("Файл повреждён.", "The file is damaged."));
 
   const palette = b.subarray(30, 30 + d.getUint32(26));
   let at = 30 + palette.length;
@@ -41,7 +42,7 @@ export function parsePsd(b: Uint8Array<ArrayBuffer>): PsdImage {
 
   const compression = d.getUint16(at);
   at += 2;
-  if (compression > 1) throw new Error("Сжатие ZIP в сведённом изображении не поддерживается.");
+  if (compression > 1) throw new Error(tr("Сжатие ZIP в сведённом изображении не поддерживается.", "ZIP compression of the merged image is not supported."));
   const bytes = depth / 8;
   const line = width * bytes;
   const planes: Uint8Array[] = [];

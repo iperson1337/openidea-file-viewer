@@ -2,7 +2,8 @@
 
 [На русском](README.ru.md)
 
-Opens binary files in an editor tab, offline. The interface is currently in Russian.
+Opens binary files in an editor tab, offline. The interface is in English, or in Russian when the system
+language is Russian or Kazakh.
 
 **Capabilities: none.** The package has no WebAssembly plugin code. It is a web page in OpenIDEA's sandbox that reads
 the file you opened, has no network access, and writes only through the IDE's Save dialog.

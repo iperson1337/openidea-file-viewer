@@ -66,10 +66,11 @@ const base = `http://127.0.0.1:${server.address().port}`;
 const browser = await webkit.launch();
 
 let failed = 0;
+let locale = "ru-KZ";
 // `npm test -- файл…` — снимки своих файлов в тёмной теме, без проверок.
 const own = process.argv.slice(2);
 async function check(file, wanted, steps) {
-  const page = await browser.newPage({ viewport: { width: 1100, height: 650 } });
+  const page = await browser.newPage({ locale, viewport: { width: 1100, height: 650 } });
   const problems = [];
   page.on("console", (m) => m.type() === "error" && problems.push(m.text()));
   page.on("pageerror", (e) => problems.push(String(e)));
@@ -213,6 +214,26 @@ await check("big.bin", "00000000", async (f, page) => {
   await page.mouse.wheel(0, -200);
   await f.locator(".hexrow", { hasText: "12BFFDC0" }).waitFor();
 });
+
+// Английский интерфейс: ни одной русской надписи вне содержимого файлов.
+locale = "en-US";
+const english = async (f) => {
+  const text = await f.locator("#app").evaluate((app) => {
+    const copy = app.cloneNode(true);
+    for (const el of copy.querySelectorAll(".cell:not(.head), .side, .tabs, .doc, .font, textarea, pre")) el.remove();
+    return copy.textContent + [...copy.querySelectorAll("*")].map((e) => `${e.title ?? ""} ${e.placeholder ?? ""}`).join(" ");
+  });
+  assert.doesNotMatch(text.replaceAll("товары", ""), /[А-Яа-яЁё]/);
+};
+await check("a.xlsx", "rows × 6 columns", async (f, page) => {
+  await has(f, "2026-12-08");
+  await f.getByRole("button", { name: "CSV…" }).click();
+  await page.waitForFunction(() => window.saved.length);
+  assert.ok((await page.evaluate(() => window.saved[0].text)).includes("4870001234567,000123,2026-12-08"));
+  await english(f);
+});
+for (const [file, text] of [["a.sqlite", "5,000 rows"], ["wal.db", "WAL mode"], ["a.zip", "Files: 4 of 4"], ["a.ttf", "characters:"], ["a.wav", "loop"], ["a.glb", "Triangles: 1"], ["a.psd", "layers: 2"], ["a.hdr", "Exposure"], ["a.docx", "Договор"], ["big.bin", "300 MB"], ["Thumbs.db", "does not look like"], ["empty.bin", "The file is empty"]])
+  await check(file, text, english);
 
 await browser.close();
 server.close();

@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import { extension } from "../kinds";
 import { formatSize, h } from "../ui";
 import { MB, type Viewer } from "../viewer";
@@ -25,23 +26,23 @@ const media: Viewer = async (ctx) => {
   });
   await new Promise<void>((resolve, reject) => {
     player.onloadedmetadata = () => resolve();
-    player.onerror = () => reject(new Error(`Системный проигрыватель не умеет этот формат или кодек (.${ext}).`));
+    player.onerror = () => reject(new Error(tr(`Системный проигрыватель не умеет этот формат или кодек (.${ext}).`, `The system player does not support this format or codec (.${ext}).`)));
   });
-  const speed = h("select", { title: "Скорость", onchange: () => (player.playbackRate = Number(speed.value)) });
+  const speed = h("select", { title: tr("Скорость", "Speed"), onchange: () => (player.playbackRate = Number(speed.value)) });
   for (const v of ["0.5", "0.75", "1", "1.25", "1.5", "2"]) speed.append(h("option", { value: v, textContent: `${v}×` }));
   speed.value = "1";
   const loop = h("input", { type: "checkbox", onchange: () => (player.loop = loop.checked) });
-  const bar = h("div", { className: "bar" }, speed, h("label", {}, loop, " по кругу"));
+  const bar = h("div", { className: "bar" }, speed, h("label", {}, loop, tr(" по кругу", " loop")));
   const info = [Number.isFinite(player.duration) ? time(player.duration) : "", formatSize(src.size)];
 
   if (video) {
     const v = player as HTMLVideoElement;
     info.unshift(`${v.videoWidth}×${v.videoHeight}`);
-    for (const [text, delta] of [["−кадр", -1 / 25], ["+кадр", 1 / 25]] as const)
+    for (const [text, delta] of [[tr("−кадр", "−frame"), -1 / 25], [tr("+кадр", "+frame"), 1 / 25]] as const)
       bar.append(
         h("button", {
           textContent: text,
-          title: "Шаг 1/25 секунды",
+          title: tr("Шаг 1/25 секунды", "Step of 1/25 second"),
           onclick: () => {
             v.pause();
             v.currentTime += delta;

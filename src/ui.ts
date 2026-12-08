@@ -1,3 +1,4 @@
+import { russian, tr } from "./i18n";
 type Child = Node | string | null | undefined | false;
 type Props<K extends keyof HTMLElementTagNameMap> = Partial<Omit<HTMLElementTagNameMap[K], "style">> & {
   style?: string;
@@ -18,24 +19,25 @@ export function h<K extends keyof HTMLElementTagNameMap>(
 }
 
 export function formatSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} Б`;
+  if (bytes < 1024) return tr(`${bytes} Б`, `${bytes} B`);
   let v = bytes;
   let i = -1;
   while (v >= 1024 && i < 3) {
     v /= 1024;
     i++;
   }
-  return `${v >= 100 ? v.toFixed(0) : v.toFixed(1)} ${["КБ", "МБ", "ГБ", "ТБ"][i]}`;
+  return `${v >= 100 ? v.toFixed(0) : v.toFixed(1)} ${(russian ? ["КБ", "МБ", "ГБ", "ТБ"] : ["KB", "MB", "GB", "TB"])[i]}`;
 }
 
-export const formatInt = (n: number): string => n.toLocaleString("ru-RU");
+export const formatInt = (n: number): string => n.toLocaleString(russian ? "ru-RU" : "en-US");
 export const errorText = (e: unknown): string => (e instanceof Error ? e.message : String(e));
 
-/** CSV для русского Excel: разделитель «;» и BOM. */
+/** CSV для Excel: BOM и разделитель, которого ждёт Excel — «;» в русском, «,» в английском. */
 export function toCsv(rows: Iterable<readonly string[]>): Blob {
-  const parts: string[] = ["﻿"];
+  const separator = russian ? ";" : ",";
+  const parts: string[] = ["\ufeff"];
   for (const row of rows)
-    parts.push(row.map((v) => (/[";\r\n]/.test(v) ? `"${v.replaceAll('"', '""')}"` : v)).join(";"), "\r\n");
+    parts.push(row.map((v) => (/[",;\r\n]/.test(v) ? `"${v.replaceAll('"', '""')}"` : v)).join(separator), "\r\n");
   return new Blob(parts);
 }
 

@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 /** Файл, который читается кусками: открытый в IDE или извлечённый из архива. */
 export interface Source {
   readonly name: string;
@@ -55,7 +56,7 @@ async function readInto(
       const len = Math.min(CHUNK, size - at);
       const part = await read(at, len);
       signal?.throwIfAborted();
-      if (part.length !== len) throw new Error("Файл изменился во время чтения. Нажмите «Обновить».");
+      if (part.length !== len) throw new Error(tr("Файл изменился во время чтения. Нажмите «Обновить».", "The file changed while it was being read. Click Reload."));
       out.set(part, at);
       loaded += len;
       onProgress?.(loaded);

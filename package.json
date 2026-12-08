@@ -1,13 +1,13 @@
 {
   "name": "openidea-file-viewer",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && node build.mjs",
     "test": "node test/run.mjs",
-    "pack": "npm run build && mkdir -p dist && zip -qrX dist/unsigned.oiplugin plugin.toml README.md LICENSE NOTICE icons web"
+    "pack": "npm run build && mkdir -p dist && zip -qrX dist/unsigned.oiplugin plugin.toml README.md LICENSE NOTICE icons locales web"
   },
   "dependencies": {
     "docx-preview": "0.3.7",

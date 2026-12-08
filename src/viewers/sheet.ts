@@ -1,3 +1,4 @@
+import { russian, tr } from "../i18n";
 import * as XLSX from "xlsx";
 import * as codepages from "xlsx/dist/cpexcel.full.mjs";
 import { Grid } from "../grid";
@@ -9,7 +10,9 @@ import { MB, type Viewer } from "../viewer";
 XLSX.set_cptable(codepages);
 
 /** Встроенные форматы 14 и 22 — «дата в формате системы»; библиотека понимает их по-американски. */
-const SYSTEM_DATES: Record<string, string> = { "m/d/yy": "dd.mm.yyyy", "m/d/yy h:mm": "dd.mm.yyyy hh:mm" };
+const SYSTEM_DATES: Record<string, string> = russian
+  ? { "m/d/yy": "dd.mm.yyyy", "m/d/yy h:mm": "dd.mm.yyyy hh:mm" }
+  : { "m/d/yy": "yyyy-mm-dd", "m/d/yy h:mm": "yyyy-mm-dd hh:mm" };
 
 /** Как в Excel, но длинные целые в формате «Общий» (штрихкоды) — без 4,87E+12. */
 function display(cell: XLSX.CellObject | undefined): string {
@@ -64,7 +67,7 @@ const sheet: Viewer = async (ctx) => {
       full: (r, c) => display(data[r]?.[c]),
     });
     for (const b of tabs.children) b.classList.toggle("on", (b as HTMLElement).dataset.name === name);
-    ctx.status(`${formatInt(data.length)} строк × ${formatInt(columns)} колонок · ${formatSize(src.size)}`);
+    ctx.status(tr(`${formatInt(data.length)} строк × ${formatInt(columns)} колонок · ${formatSize(src.size)}`, `${formatInt(data.length)} rows × ${formatInt(columns)} columns · ${formatSize(src.size)}`));
   };
 
   const find = () => {
@@ -85,17 +88,17 @@ const sheet: Viewer = async (ctx) => {
       if (display(cell).toLowerCase().includes(q) || String(cell.v ?? "").toLowerCase().includes(q))
         return grid.select(r, at % columns);
     }
-    ctx.status(`«${query.value}» на листе не найдено.`);
+    ctx.status(tr(`«${query.value}» на листе не найдено.`, `“${query.value}” is not on this sheet.`));
   };
   const query = h("input", {
-    placeholder: "Найти на листе (Enter — дальше)",
+    placeholder: tr("Найти на листе (Enter — дальше)", "Find on sheet (Enter: next)"),
     onkeydown: (e) => {
       if (e.key === "Enter") find();
     },
   });
   const csv = h("button", {
     textContent: "CSV…",
-    title: "Сохранить лист в CSV",
+    title: tr("Сохранить лист в CSV", "Save the sheet as CSV"),
     onclick: () => {
       const rows = Array.from(data, (row) => Array.from({ length: columns }, (_, c) => display(row?.[c])));
       void saveFile(`${src.name.replace(/\.\w+$/, "")} - ${name}.csv`, toCsv(rows));
@@ -106,14 +109,14 @@ const sheet: Viewer = async (ctx) => {
     "div",
     { className: "tabs" },
     ...book.SheetNames.map((n, i) => {
-      const b = h("button", { textContent: hidden(i) ? `${n} (скрыт)` : n, onclick: () => show(n) });
+      const b = h("button", { textContent: hidden(i) ? tr(`${n} (скрыт)`, `${n} (hidden)`) : n, onclick: () => show(n) });
       b.dataset.name = n;
       return b;
     }),
   );
   root.append(h("div", { className: "bar" }, address, value, formula, query, csv), grid.el, tabs);
   const first = book.SheetNames.find((_, i) => !hidden(i)) ?? book.SheetNames[0];
-  if (first === undefined) throw new Error("В книге нет листов.");
+  if (first === undefined) throw new Error(tr("В книге нет листов.", "The workbook has no sheets."));
   show(first);
 };
 export default sheet;

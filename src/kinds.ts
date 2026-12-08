@@ -1,18 +1,19 @@
+import { tr } from "./i18n";
 import type { Source } from "./source";
 import type { Viewer } from "./viewer";
 
 const VIEWERS = {
-  sheet: ["Таблица", () => import("./viewers/sheet")],
-  docx: ["Документ Word", () => import("./viewers/docx")],
-  sqlite: ["База SQLite", () => import("./viewers/sqlite")],
-  archive: ["Архив", () => import("./viewers/archive")],
-  font: ["Шрифт", () => import("./viewers/font")],
-  media: ["Аудио и видео", () => import("./viewers/media")],
-  model: ["3D-модель", () => import("./viewers/model")],
+  sheet: [tr("Таблица", "Spreadsheet"), () => import("./viewers/sheet")],
+  docx: [tr("Документ Word", "Word Document"), () => import("./viewers/docx")],
+  sqlite: [tr("База SQLite", "SQLite Database"), () => import("./viewers/sqlite")],
+  archive: [tr("Архив", "Archive"), () => import("./viewers/archive")],
+  font: [tr("Шрифт", "Font"), () => import("./viewers/font")],
+  media: [tr("Аудио и видео", "Audio and Video"), () => import("./viewers/media")],
+  model: [tr("3D-модель", "3D Model"), () => import("./viewers/model")],
   psd: ["PSD", () => import("./viewers/psd")],
-  texture: ["Текстура", () => import("./viewers/texture")],
-  image: ["Картинка", () => import("./viewers/image")],
-  text: ["Текст", () => import("./viewers/text")],
+  texture: [tr("Текстура", "Texture"), () => import("./viewers/texture")],
+  image: [tr("Картинка", "Image"), () => import("./viewers/image")],
+  text: [tr("Текст", "Text"), () => import("./viewers/text")],
   hex: ["Hex", () => import("./viewers/hex")],
 } satisfies Record<string, [string, () => Promise<{ default: Viewer }>]>;
 
@@ -58,6 +59,6 @@ export async function detect(src: Source): Promise<{ kind: Kind; notice?: string
   };
   if (!byExt) return { kind: fallback };
   if (valid[byExt] === false)
-    return { kind: fallback, notice: `Содержимое не похоже на «${kindTitle(byExt)}», хотя расширение .${ext}.` };
+    return { kind: fallback, notice: tr(`Содержимое не похоже на «${kindTitle(byExt)}», хотя расширение .${ext}.`, `The extension is .${ext}, but the content does not look like “${kindTitle(byExt)}”.`) };
   return { kind: byExt };
 }

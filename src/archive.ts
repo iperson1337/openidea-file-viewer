@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import type { Source } from "./source";
 
 type Bytes = Uint8Array<ArrayBuffer>;
@@ -31,7 +32,7 @@ async function decompress(bytes: Bytes, format: CompressionFormat, limit: number
     size += value.length;
     if (size > limit) {
       void reader.cancel();
-      throw new Error("После распаковки файл слишком большой.");
+      throw new Error(tr("После распаковки файл слишком большой.", "The unpacked file is too large."));
     }
     parts.push(value);
   }
@@ -69,7 +70,7 @@ export async function readZip(src: Source): Promise<ZipEntry[]> {
   const t = view(tail);
   let end = tail.length - 22;
   while (end >= 0 && t.getUint32(end, true) !== 0x06054b50) end--;
-  if (end < 0) throw new Error("Оглавление ZIP не найдено: архив обрезан или повреждён.");
+  if (end < 0) throw new Error(tr("Оглавление ZIP не найдено: архив обрезан или повреждён.", "ZIP directory not found: the archive is truncated or damaged."));
   let count = t.getUint16(end + 10, true);
   let size = t.getUint32(end + 12, true);
   let offset = t.getUint32(end + 16, true);
@@ -77,7 +78,7 @@ export async function readZip(src: Source): Promise<ZipEntry[]> {
   if (end >= 20 && t.getUint32(end - 20, true) === 0x07064b50) {
     const at = u64(t, end - 20 + 8);
     const z = view(await src.read(at, 56));
-    if (z.byteLength < 56 || z.getUint32(0, true) !== 0x06064b50) throw new Error("Повреждён заголовок ZIP64.");
+    if (z.byteLength < 56 || z.getUint32(0, true) !== 0x06064b50) throw new Error(tr("Повреждён заголовок ZIP64.", "The ZIP64 header is damaged."));
     count = u64(z, 32);
     size = u64(z, 40);
     offset = u64(z, 48);
@@ -118,16 +119,16 @@ export async function readZip(src: Source): Promise<ZipEntry[]> {
     out.push(entry);
     p = extraEnd + d.getUint16(p + 32, true);
   }
-  if (out.length < count) throw new Error("Оглавление ZIP повреждено.");
+  if (out.length < count) throw new Error(tr("Оглавление ZIP повреждено.", "The ZIP directory is damaged."));
   return out;
 }
 
 export async function inflateEntry(src: Source, e: ZipEntry, limit: number): Promise<Bytes> {
-  if (e.encrypted) throw new Error("файл зашифрован паролем.");
-  if (e.method !== 0 && e.method !== 8) throw new Error(`метод сжатия ${e.method} не поддерживается.`);
-  if (e.size > limit || e.packed > limit) throw new Error("файл слишком большой для просмотра.");
+  if (e.encrypted) throw new Error(tr("файл зашифрован паролем.", "the file is password-protected."));
+  if (e.method !== 0 && e.method !== 8) throw new Error(tr(`метод сжатия ${e.method} не поддерживается.`, `compression method ${e.method} is not supported.`));
+  if (e.size > limit || e.packed > limit) throw new Error(tr("файл слишком большой для просмотра.", "the file is too large to view."));
   const local = view(await src.read(e.offset, 30));
-  if (local.byteLength < 30 || local.getUint32(0, true) !== 0x04034b50) throw new Error("запись архива повреждена.");
+  if (local.byteLength < 30 || local.getUint32(0, true) !== 0x04034b50) throw new Error(tr("запись архива повреждена.", "the archive entry is damaged."));
   const start = e.offset + 30 + local.getUint16(26, true) + local.getUint16(28, true);
   const raw = await src.read(start, e.packed);
   return e.method ? decompress(raw, "deflate-raw", limit) : raw;
@@ -142,7 +143,7 @@ export async function readTar(src: Source, signal: AbortSignal): Promise<Entry[]
     signal.throwIfAborted();
     if (!b[0]) break;
     const sum = b.reduce((n, v, i) => n + (i >= 148 && i < 156 ? 32 : v), 0);
-    if (sum !== parseInt(text(b.subarray(148, 156)).trim(), 8)) throw new Error("Это не TAR, или архив повреждён.");
+    if (sum !== parseInt(text(b.subarray(148, 156)).trim(), 8)) throw new Error(tr("Это не TAR, или архив повреждён.", "Not a TAR file, or the archive is damaged."));
     const rawSize = b.subarray(124, 136);
     // Размер больше 8 ГБ GNU tar пишет двоичным числом.
     const size =

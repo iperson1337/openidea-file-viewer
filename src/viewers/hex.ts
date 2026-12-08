@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import { CHUNK } from "../source";
 import { errorText, formatSize, h } from "../ui";
 import type { Viewer } from "../viewer";
@@ -90,7 +91,7 @@ const hex: Viewer = async ({ src, root, signal, status }) => {
     const d = new DataView(b.buffer, b.byteOffset, b.length);
     const num = (size: number, f: () => unknown) => (b.length < size ? "—" : String(f()));
     const rows: [string, string][] = [
-      ["смещение", `${at} (0x${at.toString(16).toUpperCase()})`],
+      [tr("смещение", "offset"), `${at} (0x${at.toString(16).toUpperCase()})`],
       ["int8", num(1, () => d.getInt8(0))],
       ["uint8", num(1, () => d.getUint8(0))],
       ["int16", num(2, () => d.getInt16(0, little))],
@@ -119,11 +120,11 @@ const hex: Viewer = async ({ src, root, signal, status }) => {
     if (at) select(+at);
   });
   const jump = h("input", {
-    placeholder: "Смещение: 1024 или 0x400",
+    placeholder: tr("Смещение: 1024 или 0x400", "Offset: 1024 or 0x400"),
     onkeydown: (e) => {
       if (e.key !== "Enter") return;
       const n = Number(jump.value.trim());
-      if (!jump.value.trim() || !Number.isSafeInteger(n) || n < 0 || n >= src.size) return status("Нет такого смещения.");
+      if (!jump.value.trim() || !Number.isSafeInteger(n) || n < 0 || n >= src.size) return status(tr("Нет такого смещения.", "No such offset."));
       select(n);
       scroll.scrollTo(Math.floor(n / 16) - 3);
     },
@@ -143,15 +144,15 @@ const hex: Viewer = async ({ src, root, signal, status }) => {
       if (found >= 0) {
         select(at + found, needle.length);
         scroll.scrollTo(Math.floor((at + found) / 16) - 3);
-        return status(`Найдено: 0x${(at + found).toString(16).toUpperCase()}`);
+        return status(tr(`Найдено: 0x${(at + found).toString(16).toUpperCase()}`, `Found: 0x${(at + found).toString(16).toUpperCase()}`));
       }
-      status(`Поиск… ${Math.floor((at / src.size) * 100)}%`);
+      status(tr(`Поиск… ${Math.floor((at / src.size) * 100)}%`, `Searching… ${Math.floor((at / src.size) * 100)}%`));
     }
-    status("Дальше не найдено.");
+    status(tr("Дальше не найдено.", "No more matches."));
   };
   const query = h("input", {
-    placeholder: "Найти: DE AD BE EF или текст",
-    title: "Текст, похожий на hex, возьмите в кавычки",
+    placeholder: tr("Найти: DE AD BE EF или текст", "Find: DE AD BE EF or text"),
+    title: tr("Текст, похожий на hex, возьмите в кавычки", "Put text that looks like hex in quotes"),
     onkeydown: (e) => {
       if (e.key === "Enter") find().catch((err) => status(errorText(err)));
     },

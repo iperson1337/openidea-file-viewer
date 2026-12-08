@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import { gunzip, readZip, inflateEntry, readTar, type Entry } from "../archive";
 import { extension, startsWith } from "../kinds";
 import { memorySource, saveFile } from "../source";
@@ -32,7 +33,7 @@ const archive: Viewer = async (ctx) => {
     const entry = shown[grid.row];
     if (!entry || busy) return;
     busy = true;
-    ctx.status(`Распаковка ${entry.path}…`);
+    ctx.status(tr(`Распаковка ${entry.path}…`, `Unpacking ${entry.path}…`));
     try {
       const bytes = await entry.data();
       if (signal.aborted) return;
@@ -47,11 +48,11 @@ const archive: Viewer = async (ctx) => {
   const open = () => run((e, bytes) => ctx.open(memorySource(baseName(e.path), bytes)));
   const grid = new Grid(signal, (text) => (value.textContent = text));
   const summary = () =>
-    ctx.status(`Файлов: ${formatInt(shown.length)} из ${formatInt(entries.length)} · распаковано ${formatSize(total)} · архив ${formatSize(src.size)}`);
+    ctx.status(tr(`Файлов: ${formatInt(shown.length)} из ${formatInt(entries.length)} · распаковано ${formatSize(total)} · архив ${formatSize(src.size)}`, `Files: ${formatInt(shown.length)} of ${formatInt(entries.length)} · unpacked ${formatSize(total)} · archive ${formatSize(src.size)}`));
   const render = () => {
     grid.setData({
       rows: shown.length,
-      columns: ["Путь", "Размер", "Сжато", "Изменён"],
+      columns: [tr("Путь", "Path"), tr("Размер", "Size"), tr("Сжато", "Packed"), tr("Изменён", "Modified")],
       widths: [380, 90, 90, 140],
       cell: (r, c) => {
         const e = shown[r]!;
@@ -65,7 +66,7 @@ const archive: Viewer = async (ctx) => {
     summary();
   };
   const filter = h("input", {
-    placeholder: "Фильтр по пути",
+    placeholder: tr("Фильтр по пути", "Filter by path"),
     oninput: () => {
       const q = filter.value.toLowerCase();
       shown = entries.filter((e) => e.path.toLowerCase().includes(q));
@@ -80,9 +81,9 @@ const archive: Viewer = async (ctx) => {
       { className: "bar" },
       filter,
       value,
-      h("button", { textContent: "Открыть", title: "Enter или двойной клик", onclick: () => void open() }),
+      h("button", { textContent: tr("Открыть", "Open"), title: tr("Enter или двойной клик", "Enter or double-click"), onclick: () => void open() }),
       h("button", {
-        textContent: "Извлечь…",
+        textContent: tr("Извлечь…", "Extract…"),
         onclick: () => void run((e, bytes) => saveFile(baseName(e.path), bytes)),
       }),
     ),

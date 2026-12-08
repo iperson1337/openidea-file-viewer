@@ -1,0 +1,12 @@
+{
+  "Spreadsheet": "Таблица",
+  "Word Document": "Документ Word",
+  "SQLite Database": "База SQLite",
+  "Archive": "Архив",
+  "Font": "Шрифт",
+  "Audio and Video": "Аудио и видео",
+  "3D Model": "3D-модель",
+  "File Viewer (hex and more)": "File Viewer (hex и др.)",
+  "Offline viewer for spreadsheets, Word documents, SQLite, archives, fonts, media, 3D models, PSD/HDR/EXR/TGA and raw bytes. No plugin code, no permissions, no network.": "Просмотр таблиц, документов Word, баз SQLite, архивов, шрифтов, аудио и видео, 3D-моделей, PSD/HDR/EXR/TGA и любых байтов без сети. Без кода плагина и без разрешений.",
+  "0.2.0 — English interface; Russian is used when the system language is Russian or Kazakh.": "0.2.0 — английский интерфейс; русский остаётся, если язык системы русский или казахский."
+}

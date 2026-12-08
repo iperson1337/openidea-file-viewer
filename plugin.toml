@@ -1,18 +1,18 @@
 id = "iperson1337.file-viewer"
 name = "File Viewer"
-version = "0.1.1"
-description = "Offline viewer for spreadsheets, Word documents, SQLite, archives, fonts, media, 3D models, PSD/HDR/EXR/TGA and raw bytes. No plugin code, no permissions, no network. The interface is in Russian."
+version = "0.2.0"
+description = "Offline viewer for spreadsheets, Word documents, SQLite, archives, fonts, media, 3D models, PSD/HDR/EXR/TGA and raw bytes. No plugin code, no permissions, no network."
 authors = ["iperson1337"]
 homepage = "https://github.com/iperson1337/openidea-file-viewer"
 license = "MIT"
-change-notes = "0.1.1 — signed package, English README. The interface is in Russian."
+change-notes = "0.2.0 — English interface; Russian is used when the system language is Russian or Kazakh."
 categories = ["tools"]
 icon = "icons/viewer.svg"
 engines.openidea = "^1.16"
 
 [[contributes.customEditors]]
 id = "sheet"
-title = "Таблица"
+title = "Spreadsheet"
 patterns = ["*.xlsx", "*.xlsm", "*.xlsb", "*.xls", "*.ods"]
 priority = "default"
 layout = "tab"
@@ -21,7 +21,7 @@ web = "web/index.html"
 
 [[contributes.customEditors]]
 id = "docx"
-title = "Документ Word"
+title = "Word Document"
 patterns = ["*.docx"]
 priority = "default"
 layout = "tab"
@@ -30,7 +30,7 @@ web = "web/index.html"
 
 [[contributes.customEditors]]
 id = "sqlite"
-title = "База SQLite"
+title = "SQLite Database"
 patterns = ["*.sqlite", "*.sqlite3", "*.db", "*.db3", "*.s3db"]
 priority = "default"
 layout = "tab"
@@ -39,7 +39,7 @@ web = "web/index.html"
 
 [[contributes.customEditors]]
 id = "archive"
-title = "Архив"
+title = "Archive"
 patterns = ["*.zip", "*.jar", "*.war", "*.ear", "*.aar", "*.apk", "*.whl", "*.nupkg", "*.vsix", "*.oiplugin", "*.tar", "*.tgz", "*.gz"]
 priority = "default"
 layout = "tab"
@@ -48,7 +48,7 @@ web = "web/index.html"
 
 [[contributes.customEditors]]
 id = "font"
-title = "Шрифт"
+title = "Font"
 patterns = ["*.ttf", "*.otf", "*.woff", "*.woff2"]
 priority = "default"
 layout = "tab"
@@ -57,7 +57,7 @@ web = "web/index.html"
 
 [[contributes.customEditors]]
 id = "media"
-title = "Аудио и видео"
+title = "Audio and Video"
 patterns = ["*.mp3", "*.wav", "*.flac", "*.m4a", "*.aac", "*.ogg", "*.oga", "*.opus", "*.mp4", "*.m4v", "*.mov", "*.webm", "*.ogv", "*.mkv"]
 priority = "default"
 layout = "tab"
@@ -66,7 +66,7 @@ web = "web/index.html"
 
 [[contributes.customEditors]]
 id = "model"
-title = "3D-модель"
+title = "3D Model"
 patterns = ["*.glb", "*.gltf", "*.obj", "*.stl", "*.fbx", "*.ply", "*.dae"]
 priority = "default"
 layout = "tab"
@@ -85,7 +85,7 @@ web = "web/index.html"
 # Любой файл: правый клик › Open With. Сам по себе ничего не перехватывает.
 [[contributes.customEditors]]
 id = "any"
-title = "File Viewer (hex и др.)"
+title = "File Viewer (hex and more)"
 patterns = ["*"]
 priority = "option"
 layout = "tab"
